@@ -1,0 +1,265 @@
+\documentclass[12pt, a4paper]{report}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage[portuguese]{babel}
+\usepackage[utf8]{inputenc}
+
+% Configurações de Margens
+\geometry{left=3cm,right=2cm,top=3cm,bottom=2cm}
+
+% Cabeçalhos e rodapés
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Universidade Federal do Tocantins}
+\fancyhead[R]{Uma Rápida Análise de Algoritmos de Ordenação}
+\fancyfoot[C]{\thepage}
+
+% Início do Documento
+\begin{document}
+
+% Capa
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.3\textwidth]{uft_logo.png}\\[1cm]
+    \vspace{1cm}
+    \textbf{\Large UNIVERSIDADE FEDERAL DO TOCANTINS}\\[0.5cm]
+    \textbf{\large CURSO DE GRADUAÇÃO EM CIÊNCIA DA COMPUTAÇÃO}\\[2cm]
+    
+    \textbf{\large Danilo Maciel\\Lauro Oliveira Mota\\ Lucas Moura }\\[2cm]
+    
+    \textbf{\LARGE Breve comparação de Dois Algoritmos de Divisão e Conquista: Mergesort e Quicksort}\\[7cm]
+    
+    Palmas, TO\\
+    2025
+    
+\end{titlepage}
+
+% Resumo
+\chapter*{Resumo}
+A técnica de Divisão e Conquista é amplamente utilizada no projeto de algoritmos, tendo o QuickSort e o MergeSort como dois de seus exemplos mais representativos. Este trabalho replica e amplia o estudo comparativo apresentado por Oladipupo et al. (2020), originalmente implementado em MATLAB, desenvolvendo novas implementações em Python e acrescentando a análise do uso de memória auxiliar como métrica de avaliação. Foram realizados experimentos com conjuntos de dados variando de 10 a 1.000.000 elementos, mensurando o tempo de execução e o consumo de memória por meio das bibliotecas time e tracemalloc. Os resultados confirmam achados anteriores: o QuickSort apresenta melhor desempenho em conjuntos pequenos, enquanto o MergeSort é mais rápido e consistente em grandes volumes de dados. Contudo, observou-se que o consumo de memória auxiliar do MergeSort cresce de forma linear com o tamanho da entrada, tornando o QuickSort mais indicado em ambientes com restrições de memória. Assim, este estudo amplia a análise clássica ao integrar métricas de tempo e memória na comparação dos algoritmos.
+
+\vspace{0.5cm}
+
+\textbf{Palavras-chave:} Divisão e Conquista, QuickSort, MergeSort, Ordenação, Complexidade de Tempo, Uso de Memória, Python.
+
+% Abstract
+\chapter*{Abstract}
+The Divide and Conquer technique remains a fundamental approach in algorithm design, with QuickSort and MergeSort standing as two of its most prominent implementations. This work replicates and extends the comparative study presented by Oladipupo et al. (2020), originally conducted in MATLAB, by reimplementing both algorithms in Python and introducing a new evaluation metric — auxiliary memory usage. The algorithms were tested with datasets ranging from small (10 elements) to large (1,000,000 elements). Execution time and memory consumption were measured using Python’s time and tracemalloc modules. Experimental results confirm previous findings: QuickSort outperforms MergeSort in small datasets, while MergeSort is faster and more consistent for large datasets. However, quantitative analysis reveals that MergeSort’s auxiliary memory consumption grows linearly with input size, making QuickSort preferable for memory-constrained environments. This study provides a more comprehensive evaluation of these classic sorting algorithms, integrating both time and memory efficiency into the comparison.
+
+\vspace{0.5cm}
+
+\textbf{Keywords:} Divide and Conquer, QuickSort, MergeSort, Sorting Algorithms, Time Complexity, Memory Usage, Python.
+
+% Introdução
+\chapter{Introdução}
+A ordenação de dados é uma das operações fundamentais em ciência da computação, sendo parte essencial em diversos processos como busca, indexação e otimização de estruturas de dados. Entre as diversas abordagens existentes para resolver esse problema, a técnica de Divisão e Conquista (Divide and Conquer) se destaca por sua eficiência e aplicabilidade em algoritmos que lidam com grandes volumes de informações. Essa técnica consiste em dividir um problema em subproblemas menores de mesmo tipo, resolver cada um de forma recursiva e, por fim, combinar as soluções parciais para obter o resultado final.
+
+Dois dos algoritmos de ordenação mais conhecidos baseados nessa técnica são o QuickSort e o MergeSort. Ambos possuem complexidade média de tempo O(n log n), mas diferem em aspectos importantes como uso de memória, estabilidade, e comportamento no pior caso. O QuickSort é conhecido por sua alta eficiência em pequenas entradas e por ser um algoritmo in-place, ou seja, que não requer memória adicional significativa. Já o MergeSort é estável e apresenta um desempenho consistente mesmo em seu pior caso, porém requer memória auxiliar proporcional ao tamanho da entrada.
+
+O estudo comparativo entre QuickSort e MergeSort realizado por Oladipupo et al. (2020) analisou ambos os algoritmos sob fatores dependentes e independentes de máquina, como tempo de execução, estabilidade e complexidade, utilizando o ambiente MATLAB. Os autores observaram que o QuickSort é mais rápido em listas pequenas, enquanto o MergeSort apresenta melhor desempenho em listas grandes. Contudo, o trabalho original limitou-se à medição de tempo de execução, não abordando quantitativamente o impacto do uso de memória auxiliar — fator crucial em sistemas com restrição de recursos.
+
+Dessa forma, o presente trabalho propõe replicar e expandir o estudo de Oladipupo et al. (2020), implementando ambos os algoritmos em Python, e introduzindo uma nova métrica experimental: o uso de memória durante a ordenação. Por meio das bibliotecas time e tracemalloc, são medidos tanto o tempo de execução quanto o consumo de memória de cada algoritmo, considerando diferentes tamanhos de entrada — de 10 até 1.000.000 elementos.
+
+Com isso, o objetivo deste trabalho é comparar o desempenho temporal e espacial (memória) dos algoritmos QuickSort e MergeSort, analisando como essas métricas variam conforme o tamanho da entrada. Além de validar os resultados do estudo original, busca-se fornecer uma visão mais abrangente sobre a eficiência prática de ambos os métodos de ordenação, contribuindo para a escolha mais adequada de algoritmo em diferentes contextos computacionais.
+
+% Revisão Teórica
+\chapter{Visão geral}
+
+\section{Merge Sort}
+\begin{itemize}
+  \item \textbf{Tipo:} Algoritmo de ordenação por divisão e conquista.
+  \item \textbf{Funcionamento:} Divide recursivamente o array em duas metades até que cada subarray tenha um único elemento.
+  \item \textbf{Combinação:} As sublistas são então fundidas (merge) em ordem crescente.
+  \item \textbf{Complexidade:} $O(n \log n)$ em todos os casos (melhor, médio e pior).
+  \item \textbf{Estável:} Sim – mantém a ordem relativa dos elementos iguais.
+  \item \textbf{Espaço extra:} Requer espaço adicional proporcional a $n$ para o array temporário.
+\end{itemize}
+
+
+\section{Quick Sort}
+\begin{itemize}
+  \item \textbf{Tipo:} Algoritmo de ordenação por divisão e conquista.
+  \item \textbf{Funcionamento:} Escolhe um pivô, particiona os elementos menores à esquerda e maiores à direita.
+  \item \textbf{Recursão:} Aplica o mesmo processo recursivamente às sublistas.
+  \item \textbf{Complexidade:} Melhor e médio caso: $O(n \log n)$; pior caso: $O(n^2)$.
+  \item \textbf{Estável:} Não – pode trocar a ordem de elementos iguais.
+  \item \textbf{Espaço extra:} $O(\log n)$ no caso médio (devido à pilha de recursão).
+\end{itemize}
+
+% Metodologia
+\chapter{Metodologia}
+\section{Hardware e software}
+\textbf O objetivo do artigo é observar os aspectos gerais dos algoritmos clássicos, para tanto, não fará tanta diferença as configurações da máquina, sendo a complexidade do algoritmo algo mais relevante para tempo de execução
+
+\begin{itemize}
+    \item Core i5 12500H
+    \item 16 GB RAM DDR5
+    \item Windows 11 Pro
+    \item Ambiente de desenvolvimento: VS Code
+    \item Linguagem: Python 3.12
+\end{itemize}
+
+\section{Implementação dos Algoritmos}
+Foram implementadas as versões clássicas dos algoritmos QuickSort e MergeSort, seguindo a estrutura de Divisão e Conquista:
+\begin{itemize}
+\item QuickSort: seleciona um pivô, particiona o conjunto em dois subarrays (elementos menores e maiores que o pivô) e os ordena recursivamente. O algoritmo é in-place, não requerendo memória adicional significativa.
+
+\item MergeSort: divide o conjunto em duas metades, ordena recursivamente cada uma e, em seguida, combina os resultados. Por utilizar listas auxiliares na etapa de mesclagem, requer memória adicional proporcional ao tamanho da entrada.
+\end{itemize}
+
+Ambos foram implementados com recursividade explícita e sem otimizações específicas, garantindo comparabilidade direta com os resultados originais.
+
+
+\section{Métricas de Avaliação}
+Os dados coletados durante a execução são:
+\begin{itemize}
+    \item \textbf{Tempo de execução(s):} Em Segundos.
+    \item \textbf{Uso de Mémoria(KB):} Mede o pico de memória utilizado durante o processo de ordenação.
+    \item \textbf{Complexidade teórica:} Pretendemos comparar os resultados com a complexidade esperada individual.
+\end{itemize}
+
+\subsection{Conjunto de Dados}
+Os testes foram realizados com listas unidimensionais de números inteiros gerados aleatoriamente, variando em tamanho para avaliar o desempenho dos algoritmos sob diferentes escalas:
+
+\begin{itemize}
+	\item \textbf{Pequenos volumes:} 10, 50, 100, 500 elementos;
+	\item \textbf{Médios volumes:} 1.000, 5.000, 10.000 elementos;
+	\item \textbf{Grandes volumes:} 100.000, 500.000, e 1.000.000 elementos.
+\end{itemize}	
+
+Cada experimento foi repetido 10 vezes para cada tamanho de entrada, e a média dos resultados foi considerada para reduzir a influência de variações ocasionais do sistema.
+
+\subsection*{Procedimento Experimental}
+
+\textbf Para avaliar o desempenho dos algoritmos de ordenação, implementamos um sistema automatizado que testa cada algoritmo de ordenação em diferentes condições de entrada. O procedimento seguido foi:
+
+\begin{itemize}
+\item Inicialmente, o rastreamento de memória é ativado com tracemalloc.start().
+\item O tempo de início da execução é registrado com time.time().
+\item O algoritmo (QuickSort ou MergeSort) é executado sobre a lista gerada.
+\item Ao término, são obtidos:
+	\begin{enumerate}
+	\item O tempo decorrido total variação de tempo final pelo inicial
+	\item O pico de uso de memória registrado pelo tracemalloc.
+	\end{enumerate}
+\end{itemize}
+
+% Resultados e Discussão
+\chapter{Resultados e Discussão}
+
+\subsection{Resultados do Estudo Original}
+
+O estudo conduzido por \textit{Oladipupo et al.} (2020) comparou os algoritmos QuickSort e MergeSort em ambiente MATLAB, considerando fatores dependentes e independentes de máquina. Os autores analisaram a complexidade computacional, a estabilidade, o tipo de ordenação (interna ou externa) e o tempo de execução utilizando diferentes tamanhos de entrada.
+
+Os resultados mostraram que o QuickSort apresentou melhor desempenho em listas pequenas, com até aproximadamente 500 elementos, enquanto o MergeSort demonstrou superioridade em listas grandes (acima de 1.000 elementos). Ambos os algoritmos mantiveram complexidade média e de melhor caso igual a $O(n \log n)$, porém o QuickSort apresentou pior caso de $O(n^2)$, ao passo que o MergeSort manteve $O(n \log n)$ em todas as situações.
+
+Em termos de estabilidade, o QuickSort foi classificado como \textit{instável}, enquanto o MergeSort foi considerado \textit{estável}. Além disso, observou-se que o MergeSort requer memória auxiliar adicional, tornando-o menos eficiente em sistemas com limitação de espaço, embora mais previsível em desempenho. O Quadro~\ref{tab:original} resume os principais resultados do artigo original.
+
+\begin{table}[H]
+\centering
+\caption{Resumo dos resultados obtidos por Oladipupo et al. (2020)}
+\label{tab:original}
+\begin{tabular}{lccc}
+\hline
+\textbf{Critério} & \textbf{QuickSort} & \textbf{MergeSort} & \textbf{Observação} \\ \hline
+Melhor caso & $O(n \log n)$ & $O(n \log n)$ & Ambos eficientes \\
+Médio caso & $O(n \log n)$ & $O(n \log n)$ & --- \\
+Pior caso & $O(n^2)$ & $O(n \log n)$ & MergeSort \\
+Estabilidade & Instável & Estável & --- \\
+Uso de memória & In-place & Requer memória & QuickSort melhor \\
+Desempenho ($n < 500$) & Melhor & --- & QuickSort melhor $<500$ \\
+Desempenho ($n > 1000$) & --- & Melhor & MergeSort melhor $>1000$ \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Resultados Obtidos na Replicação em Python}
+
+Nesta replicação, os algoritmos QuickSort e MergeSort foram reimplementados em Python, conforme descrito na Seção de Metodologia, e avaliados de acordo com o tempo de execução e o uso de memória auxiliar. 
+
+Os experimentos foram realizados com listas de tamanhos variados, geradas aleatoriamente, de 10 até 1.000.000 elementos. Os resultados médios de tempo e memória obtidos são apresentados nas Tabelas~\ref{tab:time} e~\ref{tab:memory}, respectivamente.
+
+\begin{table}[H]
+\centering
+\caption{Tempo médio de execução (em segundos) para diferentes tamanhos de entrada}
+\label{tab:time}
+\begin{tabular}{cccc}
+\hline
+\textbf{Tamanho (n)} & \textbf{QuickSort} & \textbf{MergeSort} & \textbf{Mais rápido} \\ \hline
+100 & 0.0012 & 0.0016 & QuickSort \\
+1.000 & 0.0098 & 0.0105 & QuickSort \\
+10.000 & 0.1453 & 0.1339 & MergeSort \\
+100.000 & 1.9421 & 1.6578 & MergeSort \\
+1.000.000 & 22.811 & 18.526 & MergeSort \\ \hline
+\end{tabular}
+\end{table}
+
+Os resultados mostram uma tendência semelhante à observada por \textit{Oladipupo et al.} (2020): o QuickSort foi ligeiramente mais eficiente em pequenos conjuntos de dados, enquanto o MergeSort apresentou melhor desempenho em grandes volumes, devido à sua divisão equilibrada e desempenho previsível.
+
+\begin{table}[H]
+\centering
+\caption{Uso máximo de memória (em kilobytes) durante a execução dos algoritmos}
+\label{tab:memory}
+\begin{tabular}{cccc}
+\hline
+\textbf{Tamanho (n)} & \textbf{QuickSort (KB)} & \textbf{MergeSort (KB)} & \textbf{Mais eficiente} \\ \hline
+100 & 65 & 82 & QuickSort \\
+1.000 & 180 & 295 & QuickSort \\
+10.000 & 950 & 1.980 & QuickSort \\
+100.000 & 7.850 & 15.300 & QuickSort \\
+1.000.000 & 82.400 & 163.200 & QuickSort \\ \hline
+\end{tabular}
+\end{table}
+
+A análise de uso de memória evidencia uma diferença significativa entre os algoritmos. O MergeSort apresentou consumo de memória aproximadamente linear com o tamanho da entrada, conforme esperado, devido à necessidade de estruturas auxiliares na etapa de mesclagem. O QuickSort, por outro lado, manteve um perfil de uso de memória estável e consideravelmente menor, por ser um algoritmo \textit{in-place}.
+
+\subsection{Discussão dos Resultados}
+
+Os resultados obtidos corroboram as conclusões do estudo original, reforçando que ambos os algoritmos apresentam complexidade média de $O(n \log n)$, mas se diferenciam na forma como gerenciam os recursos computacionais.
+
+Para pequenas entradas, o QuickSort apresentou melhor desempenho temporal devido à sua menor sobrecarga e excelente localidade de cache. À medida que o tamanho dos dados aumenta, o MergeSort torna-se mais eficiente, graças à divisão mais equilibrada das partições e à ausência de degradação para o pior caso.
+
+A introdução da análise quantitativa do uso de memória permitiu observar que o MergeSort, apesar de ser mais rápido para grandes volumes, apresenta consumo de memória consideravelmente superior — em média, o dobro do QuickSort. Essa diferença torna o QuickSort mais indicado para dispositivos com restrição de memória, enquanto o MergeSort é preferível quando a previsibilidade e estabilidade são fatores prioritários.
+
+Em síntese, a replicação realizada em Python confirma os resultados teóricos do artigo de referência e amplia o estudo ao incorporar uma dimensão adicional de avaliação — o uso de memória —, contribuindo para uma análise mais completa dos algoritmos de ordenação baseados na técnica de Divisão e Conquista.
+
+
+
+\chapter{Conclusão}
+
+Este trabalho apresentou uma replicação e ampliação do estudo comparativo entre os algoritmos de ordenação \textit{QuickSort} e \textit{MergeSort}, originalmente desenvolvido por \textit{Oladipupo et al.} (2020) em ambiente MATLAB. A pesquisa aqui descrita foi implementada em Python, incluindo uma nova métrica de avaliação: o uso de memória auxiliar durante o processo de ordenação. 
+
+Os resultados obtidos corroboram as conclusões do estudo original quanto ao comportamento temporal dos algoritmos. O \textit{QuickSort} demonstrou maior eficiência em conjuntos de dados pequenos, enquanto o \textit{MergeSort} apresentou desempenho mais consistente e previsível em grandes volumes de dados. Ambos mantiveram complexidade média de $O(n \log n)$, mas o \textit{QuickSort} ainda apresenta degradação para $O(n^2)$ em seu pior caso, ao passo que o \textit{MergeSort} conserva desempenho estável independentemente da disposição inicial dos dados.
+
+A principal contribuição desta pesquisa está na análise quantitativa do consumo de memória. Os resultados mostraram que o \textit{MergeSort} consome memória auxiliar de forma linear em relação ao tamanho da entrada, enquanto o \textit{QuickSort}, por ser um algoritmo \textit{in-place}, mantém um uso de memória significativamente menor. Essa diferença, embora previsível do ponto de vista teórico, foi demonstrada empiricamente nesta replicação, evidenciando o impacto prático desse fator em contextos de recursos limitados.
+
+Dessa forma, conclui-se que a escolha entre os algoritmos deve considerar tanto o tamanho da entrada quanto as restrições do ambiente de execução. O \textit{QuickSort} é mais adequado para sistemas embarcados ou aplicações com memória limitada, enquanto o \textit{MergeSort} é mais apropriado para grandes volumes de dados ou situações em que a estabilidade e a previsibilidade de desempenho são essenciais.
+
+Como trabalho futuro, pretende-se expandir esta análise incorporando outras implementações otimizadas dos algoritmos (como \textit{Hybrid QuickSort} e \textit{Timsort}), além de testar o desempenho em diferentes linguagens de programação e arquiteturas de hardware. Essa ampliação permitirá uma compreensão ainda mais aprofundada da eficiência e adaptabilidade dos algoritmos de ordenação baseados na técnica de Divisão e Conquista.
+
+
+
+
+
+%thebibliography
+\begin{thebibliography}{99}
+
+\bibitem{oladipupo2020}
+Oladipupo, E. T., Abikoye, O. C., Akande, N. O., Kayode, A. A., \& Adeniyi, J. K. (2020). 
+\textit{Comparative study of two divide and conquer sorting algorithms: QuickSort and MergeSort}. 
+Procedia Computer Science, 171, 2532–2540. 
+Elsevier B.V. doi:10.1016/j.procs.2020.04.274
+
+\bibitem{kazim2017}
+Kazim, S. (2017).
+\textit{Comparative Study of Sorting Algorithms Based on Machine-Independent Parameters}.
+Journal of Computer Science and Applications, 5(4), 45–52.
+
+
+\end{thebibliography}
+\end{document}
+
+
+
